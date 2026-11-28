@@ -1,0 +1,22 @@
+{
+  "name": "courses-mcp-reports",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1",
+    "test": "node --test",
+    "start": "node server/index.mjs",
+    "check:cloudflare": "wrangler pages functions build --outdir .wrangler/pages-build",
+    "dev:cloudflare": "wrangler pages dev dist --ip 127.0.0.1 --port 8787 --binding APP_ORIGIN=http://127.0.0.1:8787"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "astro": "^7.4.12"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
+}
