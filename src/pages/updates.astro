@@ -1,0 +1,11 @@
+---
+import '@fontsource-variable/geist';
+import '../styles/global.css';
+---
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width"/><title>Approved feedback | Courses MCP</title></head><body><main style="padding-top:40px;padding-bottom:60px"><a href="/">Courses MCP / Feedback</a><h1>Approved feedback<span class="blue">.</span></h1><p class="muted">Feedback reviewed and approved by the maintainer. New submissions stay private until approved.</p><a class="primary" href="/">Share feedback</a><p id="status" role="status">Loading approved feedback…</p><section id="reports"></section></main><script>
+try {
+ const response=await fetch('/api/updates');if(!response.ok)throw new Error();const data=await response.json();
+ document.querySelector('#status')!.textContent=data.reports.length?'':'No approved feedback yet.';
+ for(const report of data.reports){const article=document.createElement('article');article.className='form-panel';article.style.marginTop='20px';const heading=document.createElement('h2');heading.textContent=report.title;const type=document.createElement('p');type.className='muted';type.textContent=report.type;const description=document.createElement('p');description.style.whiteSpace='pre-wrap';description.textContent=report.description;article.append(type,heading,description);document.querySelector('#reports')!.append(article);}
+}catch{document.querySelector('#status')!.textContent='Approved feedback is currently unavailable. Please try again later.';}
+</script></body></html>

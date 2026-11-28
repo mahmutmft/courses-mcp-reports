@@ -1,0 +1,40 @@
+---
+import '@fontsource-variable/geist';
+import '../styles/global.css';
+---
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width"/><meta name="robots" content="noindex,nofollow"/><title>Private review | Courses MCP</title></head><body><main style="padding-top:40px;padding-bottom:60px"><a href="/">Courses MCP</a><h1>Private review queue</h1><p class="muted">Reports stay private until you approve them. Approval publishes only the title, description, and type.</p><form id="login"><div class="field"><label for="password">Administrator password</label><input id="password" type="password" autocomplete="current-password" required/></div><button class="primary">Sign in</button></form><p id="status" role="status"></p><section id="queue" hidden><div class="actions"><button class="secondary" data-filter="pending">Pending</button><button class="secondary" data-filter="approved">Approved</button><button class="secondary" data-filter="rejected">Rejected</button><button id="logout" class="secondary">Sign out</button></div><p id="filter-label"></p><div id="reports"></div></section></main>
+<script>
+let password=''; let filter='pending';
+const status=document.querySelector('#status')!;
+async function request(path:string, init:RequestInit={}) {
+ const response=await fetch(path,{...init,headers:{'Authorization':`Bearer ${password}`,'Content-Type':'application/json'}});
+ if(!response.headers.get('content-type')?.includes('application/json')) throw new Error('Private review requires the full server.');
+ const data=await response.json(); if(!response.ok) throw new Error(data.error||'Request failed.');return data;
+}
+async function load() {
+ const data=await request(`/api/admin/reports?status=${filter}`);
+ document.querySelector('#login')!.setAttribute('hidden','');document.querySelector('#queue')!.removeAttribute('hidden');
+ document.querySelector('#filter-label')!.textContent=`${filter[0].toUpperCase()+filter.slice(1)} reports · latest 100`;
+ const list=document.querySelector('#reports')!;list.replaceChildren();
+ if(!data.reports.length){list.textContent='No reports in this queue.';return;}
+ for(const report of data.reports){
+  const card=document.createElement('article');card.className='form-panel';card.style.marginTop='20px';
+  const heading=document.createElement('h2');heading.textContent=report.data.title;card.append(heading);
+  const meta=document.createElement('p');meta.textContent=`${report.data.type} · ${new Date(report.created_at).toLocaleString()} · ${report.status}`;card.append(meta);
+  const content=document.createElement('pre');content.textContent=Object.entries(report.data).filter(([,v])=>v).map(([k,v])=>`${k}\n${v}`).join('\n\n');card.append(content);
+  for(const [state,label] of [['approved','Approve for public view'],['rejected','Reject / hide'],['pending','Return to private review']]) {
+   if(state===report.status)continue;
+   const button=document.createElement('button');button.className='secondary';button.style.margin='5px';button.textContent=label;
+   button.addEventListener('click',async()=>{
+    if(state==='approved'&&!confirm('Publish this report’s title and description? Check them for private information first.'))return;
+    button.disabled=true;
+    try{await request(`/api/admin/reports/${report.id}`,{method:'PATCH',body:JSON.stringify({status:state})});await load();status.textContent='Review saved.';}
+    catch(error){status.textContent=String(error);button.disabled=false;}
+   });card.append(button);
+  }list.append(card);
+ }
+}
+document.querySelector('#login')!.addEventListener('submit',async event=>{event.preventDefault();password=document.querySelector<HTMLInputElement>('#password')!.value;try{await load();document.querySelector<HTMLInputElement>('#password')!.value='';status.textContent='Signed in.';}catch(error){password='';status.textContent=String(error);}});
+document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(button=>button.addEventListener('click',async()=>{filter=button.dataset.filter!;try{await load();}catch(error){status.textContent=String(error);}}));
+document.querySelector('#logout')!.addEventListener('click',()=>{password='';document.querySelector('#reports')!.replaceChildren();document.querySelector('#queue')!.setAttribute('hidden','');document.querySelector('#login')!.removeAttribute('hidden');status.textContent='Signed out.';});
+</script></body></html>

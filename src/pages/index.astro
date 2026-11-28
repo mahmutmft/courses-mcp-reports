@@ -1,0 +1,87 @@
+---
+import '@fontsource-variable/geist';
+import '../styles/global.css';
+import { categories } from '../lib/report.js';
+---
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><meta name="description" content="Report a bug, suggest an idea, or contribute to Courses MCP. Built together with the FINKI community."/><link rel="icon" href="/favicon.svg"/><title>Feedback & contributions | courses-mcp</title></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="header-inner"><a class="brand" href="https://courses-mcp.mahmutmft.dev/"><img src="/logo.webp" alt="" width="30" height="30"/>courses-mcp <span class="badge">Community</span></a><nav aria-label="Main navigation"><a href="https://courses-mcp.mahmutmft.dev/">Documentation</a><a href="https://github.com/mahmutmft/courses-mcp">GitHub </a></nav></div></header>
+<main id="main">
+<div class="breadcrumb"><a href="https://courses-mcp.mahmutmft.dev/">Courses MCP</a><span>/</span><span>Feedback & contributions</span></div>
+<section class="intro"><div class="eyebrow"><span class="small-line"></span> BUILT WITH THE COMMUNITY</div><h1>A better MCP starts<br/>with your feedback<span class="blue">.</span></h1><p>Found a bug? Have an idea? Help shape the tools<br class="desktop-break"/> that make student life a little easier.</p></section>
+<div class="layout"><section aria-labelledby="form-heading" class="form-panel">
+<div class="panel-heading"><h2 id="form-heading">What’s on your mind?</h2><span>All contributions welcome</span></div>
+<form id="report-form">
+<fieldset class="types"><legend class="sr-only">Feedback type</legend>{Object.entries(categories).map(([key, value], index) => <label class="type-card"><input type="radio" name="type" value={key} checked={index === 0}/><span class="type-icon" aria-hidden="true">{['⊞','✧','▤','⌘'][index]}</span><span><strong>{value.title}</strong><small>{value.description}</small></span><span class="radio-dot" aria-hidden="true"></span></label>)}</fieldset>
+<div class="divider"></div>
+<div class="field"><label for="title">Give it a title <span class="required">*</span></label><input id="title" name="title" required maxlength="100" placeholder="A short, clear summary"/><div class="field-meta"><span>Make it easy for others to find.</span><span id="title-count">0 / 100</span></div></div>
+<div class="field"><label for="description" id="description-label">What happened? <span class="required">*</span></label><textarea id="description" name="description" required minlength="20" maxlength="5000" rows="5" placeholder="Describe the problem and how it affects you."></textarea><small>At least 20 characters. A little context goes a long way.</small></div>
+<div id="bug-fields"><div class="field"><label for="steps">Steps to reproduce <span class="optional">optional</span></label><textarea id="steps" name="steps" maxlength="3000" rows="3" placeholder="1. Open your MCP client&#10;2. Ask Courses MCP to…&#10;3. Notice that…"></textarea></div><div class="field"><label for="expected">What did you expect? <span class="optional">optional</span></label><textarea id="expected" name="expected" maxlength="2000" rows="2" placeholder="Describe what should have happened instead."></textarea></div></div>
+<details class="environment"><summary>Your setup <span>Optional, helpful for troubleshooting</span></summary><div class="setup-grid"><div class="field"><label for="client">MCP client</label><select id="client" name="client"><option value="">Select a client</option><option>Codex</option><option>Claude Desktop</option><option>Cursor</option><option>VS Code</option><option>Other</option></select></div><div class="field"><label for="os">Operating system</label><select id="os" name="os"><option value="">Select a system</option><option>Windows</option><option>macOS</option><option>Linux</option><option>Other</option></select></div><div class="field full"><label for="version">Courses MCP version</label><input id="version" name="version" maxlength="100" placeholder="e.g. version number or commit hash"/></div></div></details>
+<div class="field"><label for="context">Anything else? <span class="optional">optional</span></label><textarea id="context" name="context" maxlength="3000" rows="3" placeholder="Add useful links or a short, redacted error message."></textarea><small>Please remove personal information from any details you share.</small></div>
+<label class="consent"><input type="checkbox" id="consent" required/><span>I’ve removed passwords, tokens, and private student information. This report is private until reviewed. Its title and description may be published only after the maintainer approves it.</span></label>
+<div class="actions"><button type="submit" class="primary">Review report </button><span>Private submission. Reviewed by the maintainer.</span></div><p id="status" role="status" class="status"></p>
+<noscript><p>Enable JavaScript to submit your report privately.</p></noscript>
+</form>
+</section>
+<aside><section class="aside-card"><span class="aside-icon" aria-hidden="true">⌘</span><h2>Small contributions.<br/>Real impact.</h2><p>Courses MCP is built for FINKI students. Your experience helps decide what gets better next.</p><a href="/updates/">View approved feedback</a><p>Every submission goes to a private review queue first.</p></section><section class="guidance"><h3>A great report includes</h3><ul><li>A clear, specific description</li><li>Steps we can follow</li><li>What you expected to happen</li><li>Your client and MCP version</li></ul></section><section class="privacy"><span aria-hidden="true">◇</span><div><h3>Keep your data yours</h3><p>Never include faculty credentials, session cookies, or private course content in a report.</p></div></section><a class="contribute-link" href="https://github.com/mahmutmft/courses-mcp"><span aria-hidden="true">&lt;/&gt;</span><span>Prefer to contribute code?<small>Explore the source on GitHub</small></span></a></aside></div>
+<footer><span>courses-mcp <span class="muted">/ Built for students, with students.</span></span><a href="https://courses-mcp.mahmutmft.dev/">Back to documentation</a></footer>
+</main>
+<dialog id="review" aria-labelledby="review-title"><div class="modal-head"><div><span class="eyebrow">ONE LAST LOOK</span><h2 id="review-title">Review your report</h2></div><button id="close-review" type="button" aria-label="Close preview">×</button></div><p>Check the details before sending this report privately to the maintainer.</p><pre id="preview"></pre><div class="modal-actions"><button id="copy" type="button" class="secondary">Copy Markdown</button><button id="send-report" type="button" class="primary">Send privately</button></div><p id="review-status" role="status">Only the maintainer can see this report until it is approved.</p></dialog>
+<script>
+import { buildReport, categories } from '../lib/report.js';
+const form = document.querySelector<HTMLFormElement>('#report-form')!;
+const dialog = document.querySelector<HTMLDialogElement>('#review')!;
+const description = document.querySelector<HTMLTextAreaElement>('#description')!;
+const title = document.querySelector<HTMLInputElement>('#title')!;
+let markdown = '';
+form.addEventListener('change', () => {
+ const type = String(new FormData(form).get('type')) as keyof typeof categories;
+ const config = categories[type];
+ document.querySelector('#description-label')!.innerHTML = `${config.detail} <span class="required">*</span>`;
+ description.placeholder = config.placeholder;
+ const bugFields = document.querySelector<HTMLElement>('#bug-fields')!;
+ bugFields.hidden = type !== 'bug';
+ bugFields.querySelectorAll('textarea').forEach(field => field.disabled = type !== 'bug');
+});
+title.addEventListener('input', () => { document.querySelector('#title-count')!.textContent = `${title.value.length} / 100`; });
+form.addEventListener('submit', event => {
+ event.preventDefault();
+ if (!title.value.trim() || description.value.trim().length < 20) { document.querySelector('#status')!.textContent = 'Add a title and at least 20 characters of detail.'; return; }
+ document.querySelector('#status')!.textContent = '';
+ const report = buildReport(Object.fromEntries(new FormData(form)));
+ markdown = report.markdown;
+ document.querySelector('#preview')!.textContent = markdown;
+ document.querySelector('#review-status')!.textContent = 'Only the maintainer can see this report until it is approved.';
+ document.querySelector<HTMLButtonElement>('#send-report')!.disabled = false;
+ dialog.showModal();
+});
+document.querySelector('#close-review')!.addEventListener('click', () => dialog.close());
+document.querySelector('#copy')!.addEventListener('click', async () => {
+ try { await navigator.clipboard.writeText(markdown); document.querySelector('#review-status')!.textContent = 'Markdown copied.'; }
+ catch { document.querySelector('#review-status')!.textContent = 'Could not access the clipboard. Select and copy the preview text manually.'; }
+});
+document.querySelector('#send-report')!.addEventListener('click', async () => {
+ const button = document.querySelector<HTMLButtonElement>('#send-report')!;
+ const status = document.querySelector('#review-status')!;
+ button.disabled = true;
+ status.textContent = 'Sending privately…';
+ try {
+  const response = await fetch('/api/reports', {method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),consent:document.querySelector<HTMLInputElement>('#consent')!.checked})});
+  if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Private submissions are not available in this preview. Please try the full server.');
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Could not send the report.');
+  status.textContent = `Received privately. Your report is awaiting review. Reference: ${result.id}`;
+  form.reset();
+  document.querySelector('#title-count')!.textContent = '0 / 100';
+  form.dispatchEvent(new Event('change'));
+ } catch (error) {
+  status.textContent = error instanceof Error ? error.message : 'Could not send. Please try again.';
+  button.disabled = false;
+ }
+});
+</script>
+</body></html>
